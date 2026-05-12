@@ -1,24 +1,38 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import type Produto from './models/Produto';
+import http from './http';
+import FormInput from './components/FormInput.vue';
 
+const produto = ref({} as Produto)
+const lista = ref([] as Produto[])
+
+async function cadastrar() {
+  await http.post('/produtos', produto.value)
+  await carregaLista()
+}
+
+async function carregaLista() {
+  const response = await http.get('/produtos')
+  lista.value = response.data
+}
+
+// onMounted -> executa quando a tela abre
+onMounted(carregaLista)
+
+function aoClicar() {
+  alert('Clicou no botão')
+}
 </script>
 
 <template>
   <div class="container">
     <div class="row">
       <div class="col">
-        <form>
-          <div class="mb-3">
-            <label class="form-label">Nome</label>
-            <input type="text" class="form-control">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Preço</label>
-            <input type="number" class="form-control">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Quantidade</label>
-            <input type="number" class="form-control">
-          </div>
+        <form @submit.prevent="cadastrar">
+          <FormInput label="Nome" v-model="produto.nome" @clicou="aoClicar"/>
+          <FormInput tipo="number" label="Preço" v-model="produto.preco"/>
+          <FormInput tipo="number" label="Quantidade" v-model="produto.quantidade"/>
           <button type="submit" class="btn btn-primary">
             Salvar
           </button>
@@ -37,11 +51,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td></td>
-              <td></td>
-              <td>R$ </td>
-              <td></td>
+            <tr v-for="p in lista" :key="p.id">
+              <td>{{ p.id }}</td>
+              <td>{{ p.nome }}</td>
+              <td>R$ {{ p.preco }}</td>
+              <td>{{ p.quantidade }}</td>
             </tr>
           </tbody>
         </table>
